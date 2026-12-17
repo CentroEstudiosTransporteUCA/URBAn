@@ -4,6 +4,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import type { Job } from '@/lib/api'
 
+/** Operations are silent before their first stage (loading, reading, projecting): say so. */
+function progressText(p: Job['progress']) {
+  if (!p.stage) return 'Working…'
+  const count = p.total ? `${p.done} / ${p.total}` : `${p.done}`
+  return `${p.stage} ${count} ${p.unit} ${p.detail}`.trim()
+}
+
 function JobCard({ job }: { job: Job }) {
   const p = job.progress
   const active = job.status === 'running' || job.status === 'queued'
@@ -33,10 +40,7 @@ function JobCard({ job }: { job: Job }) {
         {active && (
           <>
             <Progress value={p.fraction === null ? null : p.fraction * 100} />
-            <p className="text-xs text-muted-foreground">
-              {p.stage} {p.done}
-              {p.total ? ` / ${p.total}` : ''} {p.unit} {p.detail}
-            </p>
+            <p className="text-xs text-muted-foreground">{progressText(p)}</p>
           </>
         )}
         {job.problems.length > 0 && (
