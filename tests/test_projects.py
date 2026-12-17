@@ -116,7 +116,7 @@ def test_steps_report_what_is_missing(client: TestClient, tiny_video: Path) -> N
 		("estimate", "scale"),
 		("track", "Estimate"),
 		("postprocess", "Track"),
-		("render", "Export"),
+		("render", "Postprocess"),
 	):
 		res = client.post(f"/api/projects/Corner-1/steps/{step}")
 		assert res.status_code == 422, step
@@ -191,3 +191,24 @@ def test_road_network_rules(store: ProjectStore, tiny_video: Path) -> None:
 	state.zones.link = [_link(1, box), _link(1, box)]
 	state.zones.lane = []
 	assert any("more than one link" in p for p in road_network_problems(state))
+
+
+def test_step_params_are_accepted_by_tratrac_requests(
+	client: TestClient, store: ProjectStore, tiny_video: Path
+) -> None:
+	"""The params URBAn builds must be valid TraTrac request fields, or the job fails at launch."""
+	from urban.operations import OPERATIONS, build_request
+	from urban.pipeline import build_step
+
+	project = _make(client, tiny_video)["id"]
+	state = store.load(project)
+	tri = [[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]
+	state.zones.link = [Zone(label="", reference_frame=0, vertices=tri, link_id=1, lane_id=None)]
+	state.zones.lane = [Zone(label="", reference_frame=0, vertices=tri, link_id=1, lane_id=2)]
+	store.save(project, state)
+	paths = store.paths(project)
+	for artifact in (paths.transforms, paths.record, paths.trj, paths.smoothed):
+		artifact.touch()
+	for step in ("postprocess", "render"):
+		kind, params = build_step(store, project, step)
+		build_request(OPERATIONS[kind].request, params, overwrite=True)  # raises when it drifts

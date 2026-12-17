@@ -68,6 +68,11 @@ class ProjectPaths:
 		return self.folder / "trajectories.trj"
 
 	@property
+	def smoothed(self) -> Path:
+		"""Smoothed record in video pixels: what the renderer draws (the ``.trj`` is in world units)."""
+		return self.folder / "smoothed.parquet"
+
+	@property
 	def overlay(self) -> Path:
 		return self.folder / "overlay.mp4"
 
@@ -147,7 +152,7 @@ class ProjectStore:
 		return StepStatus(
 			estimate=paths.transforms.is_file(),
 			track=paths.record.is_file(),
-			postprocess=paths.trj.is_file(),
+			postprocess=paths.trj.is_file() and paths.smoothed.is_file(),
 			render=paths.overlay.is_file(),
 		)
 

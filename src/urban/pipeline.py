@@ -73,6 +73,7 @@ def build_step(store: ProjectStore, project_id: str, step: str) -> tuple[str, di
 			"tracks": str(paths.record),
 			"transforms": str(paths.transforms),
 			"out": str(paths.trj),
+			"smoothed_record": str(paths.smoothed),
 			"pos_noise": opts.pos_noise,
 			"jerk": opts.jerk,
 			"timestep_precision": opts.timestep_precision,
@@ -87,11 +88,11 @@ def build_step(store: ProjectStore, project_id: str, step: str) -> tuple[str, di
 				params[key] = str(paths.zone_file(kind))
 		return _ready("postprocess", params, problems)
 
-	if not paths.trj.is_file():
-		problems.append("Export the trajectories (.trj) first.")
+	if not paths.smoothed.is_file():
+		problems.append("Run Postprocess first.")
 	params = {
 		"video": state.video,
-		"trj": str(paths.trj),
+		"smoothed_record": str(paths.smoothed),
 		"out": str(paths.overlay),
 		"transforms": str(paths.transforms),
 	}
