@@ -1322,6 +1322,57 @@
         "summary": "Save Project"
       }
     },
+    "/api/projects/{project_id}/download/{kind}": {
+      "get": {
+        "description": "A finished deliverable as an attachment, named after the project.",
+        "operationId": "downloadOutput",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "trj",
+                "overlay"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download"
+      }
+    },
     "/api/projects/{project_id}/frames/{index}": {
       "get": {
         "operationId": "getFrame",

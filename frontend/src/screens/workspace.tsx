@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, Crosshair, FileOutput, Film, Gauge, Map, Settings2, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Check, Crosshair, Download, FileOutput, Film, Gauge, Map, Settings2, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FieldRow, NativeSelect } from '@/components/field-row'
 import { FileField } from '@/components/file-field'
 import { JobsPanel } from '@/components/jobs-panel'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ZoneEditor } from '@/components/zone-editor'
@@ -143,7 +143,7 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 )
 
 /** Runs one pipeline step on the saved project and says what is missing when it cannot. */
-function StepRunner(props: { step: Step; label: string; view: ProjectView; flush: () => Promise<void>; jobs: Job[]; output?: string }) {
+function StepRunner(props: { step: Step; label: string; view: ProjectView; flush: () => Promise<void>; jobs: Job[]; output?: string; download?: 'trj' | 'overlay' }) {
   const run = $api.useMutation('post', '/api/projects/{project_id}/steps/{step}')
   const running = props.jobs.some((j) => j.kind === props.step && (j.status === 'running' || j.status === 'queued'))
   const exists = props.view.steps[props.step]
@@ -161,6 +161,15 @@ function StepRunner(props: { step: Step; label: string; view: ProjectView; flush
           <span className="flex items-center gap-1 text-sm text-emerald-600">
             <Check className="size-4" /> Done{props.output ? ` — ${props.output}` : ''}
           </span>
+        )}
+        {exists && !running && props.download && (
+          <a
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto')}
+            href={`/api/projects/${encodeURIComponent(props.view.id)}/download/${props.download}`}
+            download
+          >
+            <Download /> Download
+          </a>
         )}
       </div>
       {run.error && (
@@ -357,7 +366,7 @@ function Postprocess({ draft, edit, view, flush, jobs }: RunProps) {
           Applies {zones.exclusion?.length ?? 0} exclusion · {zones.link?.length ?? 0} link · {zones.lane?.length ?? 0} lane zones.
         </p>
       </Section>
-      <StepRunner step="postprocess" label="Export trajectories (.trj)" view={view} flush={flush} jobs={jobs} output={view.outputs.trj} />
+      <StepRunner step="postprocess" label="Export trajectories (.trj)" view={view} flush={flush} jobs={jobs} output={view.outputs.trj} download="trj" />
     </>
   )
 }
@@ -367,7 +376,7 @@ function Render({ view, flush, jobs }: Pick<RunProps, 'view' | 'flush' | 'jobs'>
     <>
       <h2 className="text-lg font-semibold">Render</h2>
       <p className="text-sm text-muted-foreground">Draw the exported trajectories back onto the video to check them.</p>
-      <StepRunner step="render" label="Render overlay video" view={view} flush={flush} jobs={jobs} output={view.outputs.overlay} />
+      <StepRunner step="render" label="Render overlay video" view={view} flush={flush} jobs={jobs} output={view.outputs.overlay} download="overlay" />
       {view.overlay_info && <OverlayPlayer projectId={view.id} info={view.overlay_info} />}
     </>
   )

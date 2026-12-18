@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -142,6 +143,15 @@ def create_app(jobs: JobManager | None = None, store: ProjectStore | None = None
 		if not path.is_file():
 			raise HTTPException(status_code=404, detail="This project has no rendered video yet.")
 		return FileResponse(path, media_type="video/mp4")
+
+	@app.get("/api/projects/{project_id}/download/{kind}", operation_id="downloadOutput")
+	def download(project_id: str, kind: Literal["trj", "overlay"]) -> FileResponse:
+		"""A finished deliverable as an attachment, named after the project."""
+		paths = project_call(lambda: projects.paths(project_id))
+		path = paths.trj if kind == "trj" else paths.overlay
+		if not path.is_file():
+			raise HTTPException(status_code=404, detail=f"This project has no {kind} output yet.")
+		return FileResponse(path, filename=f"{project_id}{path.suffix}")
 
 	@app.post(
 		"/api/projects/{project_id}/steps/{step}",
