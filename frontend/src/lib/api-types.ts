@@ -163,6 +163,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/overlay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overlay
+         * @description The rendered overlay video; FileResponse honours Range so the player can seek.
+         */
+        get: operations["getOverlay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/steps/{step}": {
         parameters: {
             query?: never;
@@ -329,6 +349,19 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * OverlayInfo
+         * @description The rendered overlay video on disk; ``video`` is its size in pixels and cadence.
+         */
+        OverlayInfo: {
+            /** Duration S */
+            duration_s: number | null;
+            /** Modified */
+            modified: number;
+            /** Size Bytes */
+            size_bytes: number;
+            video: components["schemas"]["VideoInfo"] | null;
+        };
         /** PostprocessOptions */
         PostprocessOptions: {
             /** Exclusion Min Fraction */
@@ -391,6 +424,7 @@ export interface components {
             outputs: {
                 [key: string]: string;
             };
+            overlay_info: components["schemas"]["OverlayInfo"] | null;
             state: components["schemas"]["ProjectState"];
             steps: components["schemas"]["StepStatus"];
             video_info: components["schemas"]["VideoInfo"] | null;
@@ -821,6 +855,37 @@ export interface operations {
             path: {
                 project_id: string;
                 index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOverlay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
             };
             cookie?: never;
         };

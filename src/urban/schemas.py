@@ -161,6 +161,15 @@ class VideoInfo(BaseModel):
 	total_frames: int
 
 
+class OverlayInfo(BaseModel):
+	"""The rendered overlay video on disk; ``video`` is its size in pixels and cadence."""
+
+	video: VideoInfo | None  # None when the file cannot be opened
+	duration_s: float | None
+	size_bytes: int
+	modified: float  # POSIX seconds; changes on every re-render, so it busts the player's cache
+
+
 class StepStatus(BaseModel):
 	"""Whether each step's output exists on disk (the files are the source of truth)."""
 
@@ -175,6 +184,7 @@ class ProjectView(BaseModel):
 	state: ProjectState
 	steps: StepStatus
 	video_info: VideoInfo | None  # None when the video cannot be opened
+	overlay_info: OverlayInfo | None  # None until the render step has produced a video
 	frames: list[int]  # reference frames zones can be drawn on: 0, plus exported anchors
 	folder: str
 	outputs: dict[str, str]

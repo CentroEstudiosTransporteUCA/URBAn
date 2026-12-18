@@ -22,6 +22,7 @@ from tratrac.infrastructure.video.opencv import OpenCvVideoSource
 from urban import runconfig
 from urban.schemas import (
 	PostprocessOptions,
+	OverlayInfo,
 	ProjectState,
 	ProjectSummary,
 	ProjectView,
@@ -182,6 +183,7 @@ class ProjectStore:
 			state=state,
 			steps=self.steps(paths),
 			video_info=video_info(Path(state.video)),
+			overlay_info=overlay_info(paths.overlay),
 			frames=reference_frames(paths),
 			folder=str(paths.folder),
 			outputs={
@@ -209,6 +211,18 @@ class ProjectStore:
 		if not cv2.imwrite(str(cached), first.pixels):
 			raise ProjectError("Could not write the reference frame.")
 		return cached
+
+
+def overlay_info(overlay: Path) -> OverlayInfo | None:
+	try:
+		stat = overlay.stat()
+	except OSError:
+		return None
+	info = video_info(overlay)
+	duration = info.total_frames / info.fps if info and info.fps > 0 else None
+	return OverlayInfo(
+		video=info, duration_s=duration, size_bytes=stat.st_size, modified=stat.st_mtime
+	)
 
 
 def video_info(video: Path) -> VideoInfo | None:

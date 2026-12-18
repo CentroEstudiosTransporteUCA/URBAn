@@ -368,6 +368,57 @@ function Render({ view, flush, jobs }: Pick<RunProps, 'view' | 'flush' | 'jobs'>
       <h2 className="text-lg font-semibold">Render</h2>
       <p className="text-sm text-muted-foreground">Draw the exported trajectories back onto the video to check them.</p>
       <StepRunner step="render" label="Render overlay video" view={view} flush={flush} jobs={jobs} output={view.outputs.overlay} />
+      {view.overlay_info && <OverlayPlayer projectId={view.id} info={view.overlay_info} />}
     </>
+  )
+}
+
+function formatDuration(seconds: number): string {
+  const total = Math.round(seconds)
+  const m = Math.floor(total / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
+function formatBytes(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB']
+  let i = 0
+  let n = bytes
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024
+    i += 1
+  }
+  return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
+}
+
+/** The rendered overlay, playable in place, with the facts about the file beneath it. */
+function OverlayPlayer({ projectId, info }: { projectId: string; info: NonNullable<ProjectView['overlay_info']> }) {
+  const v = info.video
+  const facts: [string, string][] = [
+    ['Duration', info.duration_s != null ? formatDuration(info.duration_s) : '—'],
+    ['Resolution', v ? `${v.width}×${v.height}` : '—'],
+    ['Frame rate', v ? `${v.fps.toFixed(1)} fps` : '—'],
+    ['Frames', v ? String(v.total_frames) : '—'],
+    ['File size', formatBytes(info.size_bytes)],
+    ['Rendered', new Date(info.modified * 1000).toLocaleString()],
+  ]
+  return (
+    <Section title="Rendered video">
+      <video
+        key={info.modified}
+        controls
+        preload="metadata"
+        className="w-full rounded-md bg-black"
+        src={`/api/projects/${encodeURIComponent(projectId)}/overlay?v=${info.modified}`}
+      />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   )
 }

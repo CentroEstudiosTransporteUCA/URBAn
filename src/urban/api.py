@@ -135,6 +135,14 @@ def create_app(jobs: JobManager | None = None, store: ProjectStore | None = None
 		path = project_call(lambda: projects.frame_png(project_id, index))
 		return FileResponse(path, media_type="image/png")
 
+	@app.get("/api/projects/{project_id}/overlay", operation_id="getOverlay")
+	def get_overlay(project_id: str) -> FileResponse:
+		"""The rendered overlay video; FileResponse honours Range so the player can seek."""
+		path = project_call(lambda: projects.paths(project_id)).overlay
+		if not path.is_file():
+			raise HTTPException(status_code=404, detail="This project has no rendered video yet.")
+		return FileResponse(path, media_type="video/mp4")
+
 	@app.post(
 		"/api/projects/{project_id}/steps/{step}",
 		status_code=202,

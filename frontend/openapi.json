@@ -433,6 +433,48 @@
         "title": "OperationMeta",
         "type": "object"
       },
+      "OverlayInfo": {
+        "description": "The rendered overlay video on disk; ``video`` is its size in pixels and cadence.",
+        "properties": {
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "modified": {
+            "title": "Modified",
+            "type": "number"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "video",
+          "duration_s",
+          "size_bytes",
+          "modified"
+        ],
+        "title": "OverlayInfo",
+        "type": "object"
+      },
       "PostprocessOptions": {
         "properties": {
           "exclusion_min_fraction": {
@@ -586,6 +628,16 @@
             "title": "Outputs",
             "type": "object"
           },
+          "overlay_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverlayInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/ProjectState"
           },
@@ -608,6 +660,7 @@
           "state",
           "steps",
           "video_info",
+          "overlay_info",
           "frames",
           "folder",
           "outputs"
@@ -1313,6 +1366,44 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/projects/{project_id}/overlay": {
+      "get": {
+        "description": "The rendered overlay video; FileResponse honours Range so the player can seek.",
+        "operationId": "getOverlay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Overlay"
       }
     },
     "/api/projects/{project_id}/steps/{step}": {
