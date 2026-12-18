@@ -1,9 +1,10 @@
 # URBAn Documentation
 
 URBAn is the civil-engineer-facing UI for TraTrac (the trajectory-extraction engine) and,
-eventually, FloCo (the flow counter). It has no code yet — this `docs/` folder holds design
-docs written before implementation started, so the first milestone begins from a spec instead
-of a blank slate.
+eventually, FloCo (the flow counter). The app is a Python web UI that calls TraTrac as a library (`tratrac.operations`), not a Tauri
+client shelling out to the CLI — see the repo README. The docs below predate that decision;
+the config-editor spec still describes the Track tab, except where it says "Tauri" or
+"invoca por shell" (the validation authority is now `RunConfig.resolve` called in-process).
 
 - [`config_editor_spec.md`](config_editor_spec.md) — spec for the run-config editor screen:
   a Tauri client that generates a `run.toml` for TraTrac and launches `tratrac --config`.

@@ -1,0 +1,83 @@
+[project]
+name = "urban"
+version = "0.1.0"
+description = "URBAn: web UI adapter over the TraTrac trajectory-extraction library"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pyside6-essentials>=6.7",
+    "pywebview>=5.3",
+    "qtpy>=2.4",
+    "tratrac",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+urban = "urban.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.11.13,<0.12.0"]
+build-backend = "uv_build"
+
+# TraTrac is a sibling checkout consumed as a library (its `tratrac.operations` package is
+# the driving-port layer this UI calls directly; no CLI/shell in between).
+[tool.uv.sources]
+tratrac = { path = "../TraTrac", editable = true }
+# uv sources are not inherited from a dependency's own pyproject, so the CPU torch pin
+# TraTrac uses has to be repeated here, or the resolver would pull the CUDA wheels from PyPI.
+# For CUDA, point both at the matching index (same manual edit TraTrac documents).
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# Mirrors TraTrac's override: fiftyone's opencv-python-headless requirement must never
+# resolve next to opencv-python (see TraTrac's pyproject.toml).
+[tool.uv]
+override-dependencies = ["opencv-python-headless; python_version < '0'"]
+# TraTrac only declares boxmot>=19, but 20+ moved BotSort; its own uv.lock pins 19.x, which a
+# library consumer does not inherit. Keep in step with TraTrac/uv.lock.
+constraint-dependencies = ["boxmot>=19,<20"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "mypy>=2.1.0",
+    "pytest>=9.0.3",
+    "types-shapely>=2.1.0.20260728",
+    "ruff>=0.15.14",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B", "C4", "UP", "SIM", "PTH", "TID", "RET", "ARG", "PT", "RUF"]
+ignore = [
+    "W191",  # tab indentation (we use tabs)
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.ruff.format]
+indent-style = "tab"
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["tratrac.*"]
+follow_imports = "silent"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
